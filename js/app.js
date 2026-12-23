@@ -1,5 +1,5 @@
-/* Meu TRT v0.1.0 — Etapa 1 local. Somente Marcelo tem acesso. */
-const APP_VERSION="0.1.0";
+/* Meu TRT v1.0.0 — Etapa 1 local. Somente Marcelo tem acesso. */
+const APP_VERSION="1.0.0";
 const $=s=>document.querySelector(s);
 let sb=null,user=null,doses=[],exams=[],body=[];
 function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;setTimeout(()=>t.hidden=true,3500)}
@@ -34,28 +34,28 @@ function bind(){
   await enter();toast("Conta criada. Bem-vindo!");}catch(err){showError(err)}});
  $("#logout").addEventListener("click",async()=>{if(sb)await sb.auth.signOut();localStorage.removeItem("trt-session");location.reload()});
  $("#dose-form").addEventListener("submit",async e=>{e.preventDefault();try{
-  await add("doses",{substance:$("#dose-sub").value,amount:$("#dose-amount").value.trim(),date:$("#dose-date").value,site:$("#dose-site").value,interval_days:Number($("#dose-interval").value)||7});
+  await add("trt_doses",{substance:$("#dose-sub").value,amount:$("#dose-amount").value.trim(),date:$("#dose-date").value,site:$("#dose-site").value,interval_days:Number($("#dose-interval").value)||7});
   toast("Aplicação salva.");}catch(err){showError(err)}});
  $("#exam-form").addEventListener("submit",async e=>{e.preventDefault();try{
-  await add("exams",{name:$("#exam-name").value,value:$("#exam-value").value.trim(),date:$("#exam-date").value});
+  await add("trt_exams",{name:$("#exam-name").value,value:$("#exam-value").value.trim(),date:$("#exam-date").value});
   toast("Exame salvo.");}catch(err){showError(err)}});
  $("#body-form").addEventListener("submit",async e=>{e.preventDefault();try{
-  await add("body_metrics",{weight:Number($("#body-weight").value),waist:Number($("#body-waist").value)||null,date:$("#body-date").value});
+  await add("trt_body",{weight:Number($("#body-weight").value),waist:Number($("#body-waist").value)||null,date:$("#body-date").value});
   toast("Medidas salvas.");}catch(err){showError(err)}});
 }
 async function add(table,row){
  if(sb){const{error}=await sb.from(table).insert({...row,created_by:user.email});if(error)throw error;await load();}
- else{row.id=Date.now();const k=table==="body_metrics"?"body":table;const list=Demo.load(k);list.unshift(row);Demo.save(k,list);await load();}
+ else{row.id=Date.now();const k=table==="trt_body"?"body":table.replace("trt_","");const list=Demo.load(k);list.unshift(row);Demo.save(k,list);await load();}
 }
 async function enter(){$("#auth-view").hidden=true;$("#app-view").hidden=false;$("#user-name").textContent="Olá, "+(user.name||user.user_metadata?.name||user.email);await load()}
 async function load(){
  if(sb){try{
-   for(const[table,key]of[["doses","doses"],["exams","exams"],["body_metrics","body"]]){
+   for(const[table,key]of[["trt_doses","trt_doses"],["trt_exams","trt_exams"],["trt_body","body"]]){
      const{data,error}=await sb.from(table).select("*").order("date",{ascending:false});if(error)throw error;
-     if(key==="doses")doses=data;else if(key==="exams")exams=data;else body=data;
+     if(key==="trt_doses")doses=data;else if(key==="trt_exams")exams=data;else body=data;
      localStorage.setItem("trt-cache-"+key,JSON.stringify(data));}
  }catch{doses=JSON.parse(localStorage.getItem("trt-cache-doses")||"[]");exams=JSON.parse(localStorage.getItem("trt-cache-exams")||"[]");body=JSON.parse(localStorage.getItem("trt-cache-body")||"[]");}}
- else{doses=Demo.load("doses");exams=Demo.load("exams");body=Demo.load("body");}
+ else{doses=Demo.load("trt_doses");exams=Demo.load("trt_exams");body=Demo.load("body");}
  render();
 }
 const fmt=d=>d?d.split("-").reverse().join("/"):"";
