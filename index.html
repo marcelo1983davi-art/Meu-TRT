@@ -1,0 +1,37 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Meu TRT</title><meta name="theme-color" content="#0b1220"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon.svg"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="css/styles.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script><script src="js/config.js" defer></script><script src="js/app.js" defer></script></head>
+<body><header><h1>💉 Meu TRT</h1><span>v<span data-app-version>0.1.0</span> · <span id="net-status">online</span></span></header>
+<main>
+<section class="card"><p style="text-align:center;font-size:1.1em;margin:0">“Eu e minha casa servimos ao Senhor.”</p><p class="muted small" style="text-align:center;margin:6px 0 0">Josué 24:15</p></section>
+<section id="auth-view" class="card"><h2>Entrar</h2>
+<form id="login-form"><label>E-mail<input id="login-email" type="email" required></label><label>Senha<input id="login-password" type="password" required></label><button class="btn btn-primary">Entrar</button></form>
+<h2>Criar conta</h2>
+<form id="signup-form"><label>Nome<input id="signup-name" required></label><label>E-mail<input id="signup-email" type="email" required></label><label>Senha<input id="signup-password" type="password" required></label><button class="btn">Criar conta</button></form></section>
+<section id="app-view" hidden>
+<div class="row"><strong id="user-name"></strong><button id="logout" class="btn">Sair</button></div>
+<section class="card"><h2>Próxima aplicação</h2><p id="next-dose">Nenhuma aplicação registrada ainda.</p></section>
+<section class="card"><h2>Registrar aplicação</h2>
+<form id="dose-form">
+<label>Substância<select id="dose-sub"><option>Enantato de testosterona</option><option>Cipionato de testosterona</option><option>Masteron</option><option>Retatrutida</option><option>HCG</option><option>Outra</option></select></label>
+<label>Dose<input id="dose-amount" placeholder="Ex.: 0,5 ml ou 2,4 mg" required></label>
+<label>Data<input id="dose-date" type="date" required></label>
+<label>Local<select id="dose-site"><option>Glúteo direito</option><option>Glúteo esquerdo</option><option>Coxa direita</option><option>Coxa esquerda</option><option>Abdômen</option><option>Ombro direito</option><option>Ombro esquerdo</option></select></label>
+<label>Repetir a cada (dias)<input id="dose-interval" type="number" min="1" value="7"></label>
+<button class="btn btn-primary">Salvar aplicação</button></form>
+<ul id="dose-list"></ul></section>
+<section class="card"><h2>Exames</h2>
+<form id="exam-form">
+<label>Exame<select id="exam-name"><option>Testosterona total</option><option>Testosterona livre</option><option>Hematócrito</option><option>Estradiol</option><option>PSA</option><option>SHBG</option><option>Outro</option></select></label>
+<label>Resultado<input id="exam-value" placeholder="Ex.: 850 ng/dL" required></label>
+<label>Data<input id="exam-date" type="date" required></label>
+<button class="btn btn-primary">Salvar exame</button></form>
+<ul id="exam-list"></ul></section>
+<section class="card"><h2>Evolução corporal</h2>
+<form id="body-form">
+<label>Peso (kg)<input id="body-weight" type="number" step="0.1" required></label>
+<label>Cintura (cm)<input id="body-waist" type="number" step="0.1"></label>
+<label>Data<input id="body-date" type="date" required></label>
+<button class="btn btn-primary">Salvar medidas</button></form>
+<ul id="body-list"></ul></section>
+</section>
+<p class="muted small"><a href="privacidade.html">Privacidade</a> · <a href="excluir-conta.html">Excluir conta</a></p>
+</main><div id="toast" hidden></div></body></html>
