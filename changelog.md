@@ -1,3 +1,6 @@
+## 1.0.1 — 2026-12-23
+- Imagem do Marcelo no topo, sem os dizeres do cartaz, no lugar do versículo.
+
 ## 1.0.0 — 2026-12-23
 - Etapa 2: GitHub Pages + banco Supabase compartilhado com o Casa em Dia, tabelas separadas e acesso somente do Marcelo.
 
