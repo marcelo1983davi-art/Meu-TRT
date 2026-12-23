@@ -1,5 +1,5 @@
-/* Meu TRT v1.0.1 — Etapa 1 local. Somente Marcelo tem acesso. */
-const APP_VERSION="1.0.1";
+/* Meu TRT v1.0.2 — Etapa 1 local. Somente Marcelo tem acesso. */
+const APP_VERSION="1.0.2";
 const $=s=>document.querySelector(s);
 let sb=null,user=null,doses=[],exams=[],body=[];
 function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;setTimeout(()=>t.hidden=true,3500)}
@@ -33,8 +33,9 @@ function bind(){
   else{if(Demo.users.some(u=>u.email===email))throw new Error("Essa conta já existe.");Demo.users.push({name,email,password});Demo.saveUsers();user={id:email,email,name};localStorage.setItem("trt-session",JSON.stringify(user));}
   await enter();toast("Conta criada. Bem-vindo!");}catch(err){showError(err)}});
  $("#logout").addEventListener("click",async()=>{if(sb)await sb.auth.signOut();localStorage.removeItem("trt-session");location.reload()});
+ $("#dose-sub").addEventListener("change",e=>{$("#dose-sub-other-wrap").hidden=e.target.value!=="Outra"});
  $("#dose-form").addEventListener("submit",async e=>{e.preventDefault();try{
-  await add("trt_doses",{substance:$("#dose-sub").value,amount:$("#dose-amount").value.trim(),date:$("#dose-date").value,site:$("#dose-site").value,interval_days:Number($("#dose-interval").value)||7});
+  await add("trt_doses",{substance:$("#dose-sub").value==="Outra"?($("#dose-sub-other").value.trim()||"Outra"):$("#dose-sub").value,amount:$("#dose-amount").value.trim(),date:$("#dose-date").value,site:$("#dose-site").value,interval_days:Number($("#dose-interval").value)||7});
   toast("Aplicação salva.");}catch(err){showError(err)}});
  $("#exam-form").addEventListener("submit",async e=>{e.preventDefault();try{
   await add("trt_exams",{name:$("#exam-name").value,value:$("#exam-value").value.trim(),date:$("#exam-date").value});

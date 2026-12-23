@@ -1,3 +1,6 @@
+## 1.0.2 — 2026-12-23
+- Mais substâncias na lista e campo livre ao escolher Outra.
+
 ## 1.0.1 — 2026-12-23
 - Imagem do Marcelo no topo, sem os dizeres do cartaz, no lugar do versículo.
 
