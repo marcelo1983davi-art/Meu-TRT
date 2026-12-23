@@ -1,5 +1,5 @@
-/* Meu TRT v1.0.2 — Etapa 1 local. Somente Marcelo tem acesso. */
-const APP_VERSION="1.0.2";
+/* Meu TRT v1.1.0 — Etapa 1 local. Somente Marcelo tem acesso. */
+const APP_VERSION="1.1.0";
 const $=s=>document.querySelector(s);
 let sb=null,user=null,doses=[],exams=[],body=[];
 function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;setTimeout(()=>t.hidden=true,3500)}

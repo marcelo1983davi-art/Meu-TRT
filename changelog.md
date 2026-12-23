@@ -1,3 +1,6 @@
+## 1.1.0 — 2026-12-23
+- Etapa 3: PWA instalável, ícones PNG e offline.
+
 ## 1.0.2 — 2026-12-23
 - Mais substâncias na lista e campo livre ao escolher Outra.
 
