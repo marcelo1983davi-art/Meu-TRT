@@ -1,3 +1,6 @@
+## 1.1.1 — 2026-12-23
+- Corrige a próxima aplicação não aparecer offline.
+
 ## 1.1.0 — 2026-12-23
 - Etapa 3: PWA instalável, ícones PNG e offline.
 
