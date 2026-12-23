@@ -9,8 +9,8 @@ class T(unittest.TestCase):
   self.assertIn("marcelo1983davi@gmail.com",s)
   self.assertNotIn("juliana",s.lower())
  def test_version(self):
-  self.assertIn("1.1.1",(base/"version.json").read_text())
-  self.assertIn("1.1.1",(base/"js/app.js").read_text())
+  self.assertIn("1.1.2",(base/"version.json").read_text())
+  self.assertIn("1.1.2",(base/"js/app.js").read_text())
  def test_features(self):
   s=(base/"index.html").read_text()
   for word in ["Registrar aplicação","Exames","Evolução corporal","Próxima aplicação"]:

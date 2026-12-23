@@ -1,3 +1,6 @@
+## 1.1.2 — 2026-12-23
+- Novo ícone: fundo azul claro com as letras TRT.
+
 ## 1.1.1 — 2026-12-23
 - Corrige a próxima aplicação não aparecer offline.
 
