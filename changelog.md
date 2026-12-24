@@ -1,3 +1,6 @@
+## 1.1.3 — 2026-12-23
+- Sem internet, mostra os dados guardados sem esperar a rede falhar.
+
 ## 1.1.2 — 2026-12-23
 - Novo ícone: fundo azul claro com as letras TRT.
 

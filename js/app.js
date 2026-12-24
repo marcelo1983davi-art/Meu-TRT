@@ -1,5 +1,5 @@
-/* Meu TRT v1.1.2 — Etapa 1 local. Somente Marcelo tem acesso. */
-const APP_VERSION="1.1.2";
+/* Meu TRT v1.1.3 — Etapa 1 local. Somente Marcelo tem acesso. */
+const APP_VERSION="1.1.3";
 const $=s=>document.querySelector(s);
 let sb=null,user=null,doses=[],exams=[],body=[];
 function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;setTimeout(()=>t.hidden=true,3500)}
@@ -50,12 +50,14 @@ async function add(table,row){
 }
 async function enter(){$("#auth-view").hidden=true;$("#app-view").hidden=false;$("#user-name").textContent="Olá, "+(user.name||user.user_metadata?.name||user.email);await load()}
 async function load(){
- if(sb){try{
+ const cached=()=>{doses=JSON.parse(localStorage.getItem("trt-cache-doses")||"[]");exams=JSON.parse(localStorage.getItem("trt-cache-exams")||"[]");body=JSON.parse(localStorage.getItem("trt-cache-body")||"[]");};
+ if(sb&&!navigator.onLine){cached();}
+ else if(sb){try{
    for(const[table,key]of[["trt_doses","doses"],["trt_exams","exams"],["trt_body","body"]]){
      const{data,error}=await sb.from(table).select("*").order("date",{ascending:false});if(error)throw error;
      if(key==="doses")doses=data;else if(key==="exams")exams=data;else body=data;
      localStorage.setItem("trt-cache-"+key,JSON.stringify(data));}
- }catch{doses=JSON.parse(localStorage.getItem("trt-cache-doses")||"[]");exams=JSON.parse(localStorage.getItem("trt-cache-exams")||"[]");body=JSON.parse(localStorage.getItem("trt-cache-body")||"[]");}}
+ }catch{cached();}}
  else{doses=Demo.load("trt_doses");exams=Demo.load("trt_exams");body=Demo.load("body");}
  render();
 }
