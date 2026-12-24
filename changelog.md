@@ -1,3 +1,6 @@
+## 1.1.4 — 2026-12-24
+- Botão Editar em cada aplicação para corrigir data, dose, local ou substância.
+
 ## 1.1.3 — 2026-12-23
 - Sem internet, mostra os dados guardados sem esperar a rede falhar.
 

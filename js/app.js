@@ -1,7 +1,7 @@
-/* Meu TRT v1.1.3 — Etapa 1 local. Somente Marcelo tem acesso. */
-const APP_VERSION="1.1.3";
+/* Meu TRT v1.1.4 — Etapa 1 local. Somente Marcelo tem acesso. */
+const APP_VERSION="1.1.4";
 const $=s=>document.querySelector(s);
-let sb=null,user=null,doses=[],exams=[],body=[];
+let sb=null,user=null,doses=[],exams=[],body=[],editingDoseId=null;
 function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;setTimeout(()=>t.hidden=true,3500)}
 function showError(e){toast(e.message||String(e))}
 const Demo={users:JSON.parse(localStorage.getItem("trt-users")||"[]"),
@@ -35,8 +35,10 @@ function bind(){
  $("#logout").addEventListener("click",async()=>{if(sb)await sb.auth.signOut();localStorage.removeItem("trt-session");location.reload()});
  $("#dose-sub").addEventListener("change",e=>{$("#dose-sub-other-wrap").hidden=e.target.value!=="Outra"});
  $("#dose-form").addEventListener("submit",async e=>{e.preventDefault();try{
-  await add("trt_doses",{substance:$("#dose-sub").value==="Outra"?($("#dose-sub-other").value.trim()||"Outra"):$("#dose-sub").value,amount:$("#dose-amount").value.trim(),date:$("#dose-date").value,site:$("#dose-site").value,interval_days:Number($("#dose-interval").value)||7});
-  toast("Aplicação salva.");}catch(err){showError(err)}});
+  const row={substance:$("#dose-sub").value==="Outra"?($("#dose-sub-other").value.trim()||"Outra"):$("#dose-sub").value,amount:$("#dose-amount").value.trim(),date:$("#dose-date").value,site:$("#dose-site").value,interval_days:Number($("#dose-interval").value)||7};
+  if(editingDoseId){await updateDose(editingDoseId,row);cancelEditDose();toast("Aplicação corrigida.");}
+  else{await add("trt_doses",row);toast("Aplicação salva.");}}catch(err){showError(err)}});
+ $("#dose-cancel-edit").addEventListener("click",cancelEditDose);
  $("#exam-form").addEventListener("submit",async e=>{e.preventDefault();try{
   await add("trt_exams",{name:$("#exam-name").value,value:$("#exam-value").value.trim(),date:$("#exam-date").value});
   toast("Exame salvo.");}catch(err){showError(err)}});
@@ -47,6 +49,24 @@ function bind(){
 async function add(table,row){
  if(sb){const{error}=await sb.from(table).insert({...row,created_by:user.email});if(error)throw error;await load();}
  else{row.id=Date.now();const k=table==="trt_body"?"body":table.replace("trt_","");const list=Demo.load(k);list.unshift(row);Demo.save(k,list);await load();}
+}
+async function updateDose(id,row){
+ if(sb){const{error}=await sb.from("trt_doses").update(row).eq("id",id);if(error)throw error;await load();}
+ else{const list=Demo.load("doses");const i=list.findIndex(d=>String(d.id)===String(id));if(i>=0)list[i]={...list[i],...row};Demo.save("doses",list);await load();}
+}
+function editDose(id){
+ const d=doses.find(x=>String(x.id)===String(id));if(!d)return;
+ editingDoseId=d.id;
+ const opts=[...$("#dose-sub").options].map(o=>o.value);
+ if(opts.includes(d.substance)){$("#dose-sub").value=d.substance;$("#dose-sub-other-wrap").hidden=true;$("#dose-sub-other").value="";}
+ else{$("#dose-sub").value="Outra";$("#dose-sub-other-wrap").hidden=false;$("#dose-sub-other").value=d.substance;}
+ $("#dose-amount").value=d.amount||"";$("#dose-date").value=d.date||"";$("#dose-site").value=d.site;$("#dose-interval").value=d.interval_days||7;
+ $("#dose-form-title").textContent="Editar aplicação";$("#dose-submit").textContent="Salvar correção";$("#dose-cancel-edit").hidden=false;
+ $("#dose-form").scrollIntoView({behavior:"smooth",block:"start"});toast("Corrija o que errou e toque em Salvar correção.");
+}
+function cancelEditDose(){
+ editingDoseId=null;$("#dose-form").reset();$("#dose-date").value=new Date().toISOString().slice(0,10);$("#dose-interval").value=7;$("#dose-sub-other-wrap").hidden=true;
+ $("#dose-form-title").textContent="Registrar aplicação";$("#dose-submit").textContent="Salvar aplicação";$("#dose-cancel-edit").hidden=true;
 }
 async function enter(){$("#auth-view").hidden=true;$("#app-view").hidden=false;$("#user-name").textContent="Olá, "+(user.name||user.user_metadata?.name||user.email);await load()}
 async function load(){
@@ -66,7 +86,8 @@ function render(){
  const last=doses[0];
  if(last){const next=new Date(last.date+"T12:00:00");next.setDate(next.getDate()+(last.interval_days||7));
   $("#next-dose").textContent=`${last.substance} em ${next.toLocaleDateString("pt-BR")} (última: ${fmt(last.date)}, ${last.site}). Próximo local sugerido: ${last.site.includes("direit")?last.site.replace("direit","esquerd"):last.site.replace("esquerd","direit")}.`;}
- $("#dose-list").innerHTML=doses.length?doses.map(d=>`<li>💉 ${d.substance} · ${d.amount}<br><small>${fmt(d.date)} · ${d.site} · a cada ${d.interval_days||7} dias</small></li>`).join(""):"<li>Nenhuma aplicação ainda.</li>";
+ $("#dose-list").innerHTML=doses.length?doses.map(d=>`<li>💉 ${d.substance} · ${d.amount}<br><small>${fmt(d.date)} · ${d.site} · a cada ${d.interval_days||7} dias</small><br><button type="button" class="btn" data-edit-dose="${d.id}">✏️ Editar</button></li>`).join(""):"<li>Nenhuma aplicação ainda.</li>";
+ document.querySelectorAll("[data-edit-dose]").forEach(b=>b.addEventListener("click",()=>editDose(b.dataset.editDose)));
  $("#exam-list").innerHTML=exams.length?exams.map(x=>`<li>🧪 ${x.name}: <strong>${x.value}</strong><br><small>${fmt(x.date)}</small></li>`).join(""):"<li>Nenhum exame ainda.</li>";
  $("#body-list").innerHTML=body.length?body.map(b=>`<li>⚖️ ${b.weight} kg${b.waist?` · cintura ${b.waist} cm`:""}<br><small>${fmt(b.date)}</small></li>`).join(""):"<li>Nenhuma medida ainda.</li>";
 }
