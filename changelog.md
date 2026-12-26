@@ -1,3 +1,6 @@
+## 1.2.0 — 2026-12-26
+- Evolução corporal completa: gordura corporal, massa muscular, músculo esquelético, IMC, metabolismo basal, relação cintura/quadril e link da avaliação.
+
 ## 1.1.4 — 2026-12-24
 - Botão Editar em cada aplicação para corrigir data, dose, local ou substância.
 

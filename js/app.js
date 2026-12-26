@@ -1,5 +1,5 @@
-/* Meu TRT v1.1.4 — Etapa 1 local. Somente Marcelo tem acesso. */
-const APP_VERSION="1.1.4";
+/* Meu TRT v1.2.0 — Etapa 1 local. Somente Marcelo tem acesso. */
+const APP_VERSION="1.2.0";
 const $=s=>document.querySelector(s);
 let sb=null,user=null,doses=[],exams=[],body=[],editingDoseId=null;
 function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;setTimeout(()=>t.hidden=true,3500)}
@@ -43,7 +43,8 @@ function bind(){
   await add("trt_exams",{name:$("#exam-name").value,value:$("#exam-value").value.trim(),date:$("#exam-date").value});
   toast("Exame salvo.");}catch(err){showError(err)}});
  $("#body-form").addEventListener("submit",async e=>{e.preventDefault();try{
-  await add("trt_body",{weight:Number($("#body-weight").value),waist:Number($("#body-waist").value)||null,date:$("#body-date").value});
+  const num=id=>Number($(id).value)||null;
+  await add("trt_body",{weight:Number($("#body-weight").value),waist:num("#body-waist"),body_fat:num("#body-fat"),muscle_mass:num("#body-muscle"),skeletal_muscle:num("#body-skeletal"),bmi:num("#body-bmi"),basal_metabolic:num("#body-basal"),waist_hip:num("#body-whr"),source_url:$("#body-link").value.trim()||null,date:$("#body-date").value});
   toast("Medidas salvas.");}catch(err){showError(err)}});
 }
 async function add(table,row){
@@ -89,7 +90,18 @@ function render(){
  $("#dose-list").innerHTML=doses.length?doses.map(d=>`<li>💉 ${d.substance} · ${d.amount}<br><small>${fmt(d.date)} · ${d.site} · a cada ${d.interval_days||7} dias</small><br><button type="button" class="btn" data-edit-dose="${d.id}">✏️ Editar</button></li>`).join(""):"<li>Nenhuma aplicação ainda.</li>";
  document.querySelectorAll("[data-edit-dose]").forEach(b=>b.addEventListener("click",()=>editDose(b.dataset.editDose)));
  $("#exam-list").innerHTML=exams.length?exams.map(x=>`<li>🧪 ${x.name}: <strong>${x.value}</strong><br><small>${fmt(x.date)}</small></li>`).join(""):"<li>Nenhum exame ainda.</li>";
- $("#body-list").innerHTML=body.length?body.map(b=>`<li>⚖️ ${b.weight} kg${b.waist?` · cintura ${b.waist} cm`:""}<br><small>${fmt(b.date)}</small></li>`).join(""):"<li>Nenhuma medida ainda.</li>";
+ $("#body-list").innerHTML=body.length?body.map(b=>{
+  const parts=[`⚖️ ${b.weight} kg`];
+  if(b.waist)parts.push(`cintura ${b.waist} cm`);
+  if(b.body_fat)parts.push(`gordura ${b.body_fat}%`);
+  if(b.muscle_mass)parts.push(`massa muscular ${b.muscle_mass} kg`);
+  if(b.skeletal_muscle)parts.push(`músculo esquelético ${b.skeletal_muscle}%`);
+  if(b.bmi)parts.push(`IMC ${b.bmi}`);
+  if(b.basal_metabolic)parts.push(`metabolismo ${b.basal_metabolic} kcal`);
+  if(b.waist_hip)parts.push(`cintura/quadril ${b.waist_hip}`);
+  const link=b.source_url?`<br><a href="${b.source_url}" target="_blank" rel="noopener">Ver avaliação completa</a>`:"";
+  return `<li>${parts.join(" · ")}<br><small>${fmt(b.date)}</small>${link}</li>`;
+ }).join(""):"<li>Nenhuma medida ainda.</li>";
 }
 async function checkVersion(){try{const r=await fetch("version.json",{cache:"no-store"});if(!r.ok)return;const v=await r.json();
  if(v.version&&v.version!==APP_VERSION){toast(`Nova versão ${v.version} disponível. Atualizando...`);
